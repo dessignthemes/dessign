@@ -3,57 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calorie Tracker</title>
+    <title>Habit Tracker</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>Calorie Tracker</h1>
-            <p class="subtitle">Track your daily calorie intake</p>
+            <h1>Habit Tracker</h1>
+            <p class="subtitle">Build better habits, one day at a time</p>
         </header>
 
-        <div class="goal-section">
-            <div class="goal-input-group">
-                <label for="daily-goal">Daily Calorie Goal:</label>
-                <input type="number" id="daily-goal" placeholder="2000" min="0">
-                <button id="set-goal-btn">Set Goal</button>
-            </div>
-            <div class="goal-display">
-                <div class="stat">
-                    <span class="stat-label">Goal:</span>
-                    <span id="goal-value" class="stat-value">0</span>
-                </div>
-                <div class="stat">
-                    <span class="stat-label">Consumed:</span>
-                    <span id="consumed-value" class="stat-value">0</span>
-                </div>
-                <div class="stat">
-                    <span class="stat-label">Remaining:</span>
-                    <span id="remaining-value" class="stat-value">0</span>
-                </div>
-            </div>
-            <div class="progress-bar">
-                <div id="progress-fill" class="progress-fill"></div>
+        <div class="add-habit-section">
+            <h2>Add New Habit</h2>
+            <div class="habit-input-group">
+                <input type="text" id="habit-name" placeholder="Enter habit name (e.g., Exercise, Read, Meditate)" maxlength="50">
+                <button id="add-habit-btn">Add Habit</button>
             </div>
         </div>
 
-        <div class="add-food-section">
-            <h2>Add Food Item</h2>
-            <div class="food-input-group">
-                <input type="text" id="food-name" placeholder="Food name" required>
-                <input type="number" id="food-calories" placeholder="Calories" min="0" required>
-                <button id="add-food-btn">Add Food</button>
-            </div>
-        </div>
-
-        <div class="food-list-section">
-            <div class="list-header">
-                <h2>Today's Food Log</h2>
+        <div class="habits-section">
+            <div class="section-header">
+                <h2>My Habits</h2>
                 <button id="clear-all-btn" class="clear-btn">Clear All</button>
             </div>
-            <div id="food-list" class="food-list">
-                <p class="empty-message">No food items added yet. Start tracking!</p>
+            <div id="habits-list" class="habits-list">
+                <p class="empty-message">No habits yet. Add your first habit to get started!</p>
             </div>
         </div>
     </div>

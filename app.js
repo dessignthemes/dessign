@@ -1,169 +1,192 @@
-// Calorie Tracker App
-class CalorieTracker {
+// Habit Tracker App
+class HabitTracker {
     constructor() {
-        this.dailyGoal = 0;
-        this.foodItems = [];
+        this.habits = [];
+        this.daysToShow = 14; // Show last 14 days
         this.loadFromLocalStorage();
         this.initializeElements();
         this.attachEventListeners();
-        this.updateDisplay();
+        this.render();
     }
 
     initializeElements() {
-        // Goal elements
-        this.dailyGoalInput = document.getElementById('daily-goal');
-        this.setGoalBtn = document.getElementById('set-goal-btn');
-        this.goalValue = document.getElementById('goal-value');
-        this.consumedValue = document.getElementById('consumed-value');
-        this.remainingValue = document.getElementById('remaining-value');
-        this.progressFill = document.getElementById('progress-fill');
-
-        // Food elements
-        this.foodNameInput = document.getElementById('food-name');
-        this.foodCaloriesInput = document.getElementById('food-calories');
-        this.addFoodBtn = document.getElementById('add-food-btn');
-        this.foodList = document.getElementById('food-list');
+        this.habitNameInput = document.getElementById('habit-name');
+        this.addHabitBtn = document.getElementById('add-habit-btn');
+        this.habitsList = document.getElementById('habits-list');
         this.clearAllBtn = document.getElementById('clear-all-btn');
     }
 
     attachEventListeners() {
-        this.setGoalBtn.addEventListener('click', () => this.setDailyGoal());
-        this.addFoodBtn.addEventListener('click', () => this.addFood());
+        this.addHabitBtn.addEventListener('click', () => this.addHabit());
         this.clearAllBtn.addEventListener('click', () => this.clearAll());
 
         // Allow Enter key to submit
-        this.dailyGoalInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') this.setDailyGoal();
-        });
-
-        this.foodNameInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') this.addFood();
-        });
-
-        this.foodCaloriesInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') this.addFood();
+        this.habitNameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') this.addHabit();
         });
     }
 
-    setDailyGoal() {
-        const goal = parseInt(this.dailyGoalInput.value);
-        if (isNaN(goal) || goal <= 0) {
-            alert('Please enter a valid calorie goal');
-            return;
-        }
-
-        this.dailyGoal = goal;
-        this.dailyGoalInput.value = '';
-        this.saveToLocalStorage();
-        this.updateDisplay();
-    }
-
-    addFood() {
-        const name = this.foodNameInput.value.trim();
-        const calories = parseInt(this.foodCaloriesInput.value);
+    addHabit() {
+        const name = this.habitNameInput.value.trim();
 
         if (!name) {
-            alert('Please enter a food name');
+            alert('Please enter a habit name');
             return;
         }
 
-        if (isNaN(calories) || calories < 0) {
-            alert('Please enter valid calories');
-            return;
-        }
-
-        const foodItem = {
+        const habit = {
             id: Date.now(),
             name: name,
-            calories: calories,
-            timestamp: new Date().toISOString()
+            completedDates: [], // Array of date strings in format 'YYYY-MM-DD'
+            createdAt: new Date().toISOString()
         };
 
-        this.foodItems.push(foodItem);
-        this.foodNameInput.value = '';
-        this.foodCaloriesInput.value = '';
-        this.foodNameInput.focus();
+        this.habits.push(habit);
+        this.habitNameInput.value = '';
+        this.habitNameInput.focus();
 
         this.saveToLocalStorage();
-        this.updateDisplay();
+        this.render();
     }
 
-    deleteFood(id) {
-        this.foodItems = this.foodItems.filter(item => item.id !== id);
-        this.saveToLocalStorage();
-        this.updateDisplay();
+    deleteHabit(id) {
+        if (confirm('Are you sure you want to delete this habit?')) {
+            this.habits = this.habits.filter(habit => habit.id !== id);
+            this.saveToLocalStorage();
+            this.render();
+        }
     }
 
     clearAll() {
-        if (this.foodItems.length === 0) {
-            alert('No items to clear');
+        if (this.habits.length === 0) {
+            alert('No habits to clear');
             return;
         }
 
-        if (confirm('Are you sure you want to clear all food items?')) {
-            this.foodItems = [];
+        if (confirm('Are you sure you want to delete all habits?')) {
+            this.habits = [];
             this.saveToLocalStorage();
-            this.updateDisplay();
+            this.render();
         }
     }
 
-    getTotalCalories() {
-        return this.foodItems.reduce((total, item) => total + item.calories, 0);
-    }
+    toggleDay(habitId, dateStr) {
+        const habit = this.habits.find(h => h.id === habitId);
+        if (!habit) return;
 
-    updateDisplay() {
-        const totalCalories = this.getTotalCalories();
-        const remaining = this.dailyGoal - totalCalories;
-        const percentage = this.dailyGoal > 0 ? (totalCalories / this.dailyGoal) * 100 : 0;
-
-        // Update stats
-        this.goalValue.textContent = this.dailyGoal;
-        this.consumedValue.textContent = totalCalories;
-        this.remainingValue.textContent = remaining;
-
-        // Update remaining color based on status
-        if (remaining < 0) {
-            this.remainingValue.style.color = '#dc3545';
-        } else if (remaining < this.dailyGoal * 0.2) {
-            this.remainingValue.style.color = '#ffc107';
+        const index = habit.completedDates.indexOf(dateStr);
+        if (index > -1) {
+            // Remove the date (mark as incomplete)
+            habit.completedDates.splice(index, 1);
         } else {
-            this.remainingValue.style.color = '#667eea';
+            // Add the date (mark as complete)
+            habit.completedDates.push(dateStr);
         }
 
-        // Update progress bar
-        const clampedPercentage = Math.min(percentage, 100);
-        this.progressFill.style.width = clampedPercentage + '%';
-
-        // Change progress bar color if over goal
-        if (percentage > 100) {
-            this.progressFill.style.background = 'linear-gradient(90deg, #dc3545 0%, #c82333 100%)';
-        } else if (percentage > 80) {
-            this.progressFill.style.background = 'linear-gradient(90deg, #ffc107 0%, #ff9800 100%)';
-        } else {
-            this.progressFill.style.background = 'linear-gradient(90deg, #667eea 0%, #764ba2 100%)';
-        }
-
-        // Update food list
-        this.renderFoodList();
+        this.saveToLocalStorage();
+        this.render();
     }
 
-    renderFoodList() {
-        if (this.foodItems.length === 0) {
-            this.foodList.innerHTML = '<p class="empty-message">No food items added yet. Start tracking!</p>';
+    getDateString(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    getLast14Days() {
+        const days = [];
+        const today = new Date();
+
+        for (let i = this.daysToShow - 1; i >= 0; i--) {
+            const date = new Date(today);
+            date.setDate(date.getDate() - i);
+            days.push({
+                date: date,
+                dateStr: this.getDateString(date),
+                dayName: date.toLocaleDateString('en-US', { weekday: 'short' }),
+                dayNum: date.getDate(),
+                isToday: i === 0
+            });
+        }
+
+        return days;
+    }
+
+    render() {
+        if (this.habits.length === 0) {
+            this.habitsList.innerHTML = '<p class="empty-message">No habits yet. Add your first habit to get started!</p>';
             return;
         }
 
-        this.foodList.innerHTML = this.foodItems
-            .sort((a, b) => b.timestamp.localeCompare(a.timestamp))
-            .map(item => `
-                <div class="food-item">
-                    <div class="food-info">
-                        <span class="food-name">${this.escapeHtml(item.name)}</span>
-                        <span class="food-calories"><strong>${item.calories}</strong> calories</span>
+        const days = this.getLast14Days();
+
+        // Create header with days
+        const headerHTML = `
+            <div class="habits-grid">
+                <div class="grid-header">
+                    <div class="habit-name-header">Habit</div>
+                    <div class="days-header">
+                        ${days.map(day => `
+                            <div class="day-label ${day.isToday ? 'today' : ''}">
+                                <div class="day-name">${day.dayName}</div>
+                                <div class="day-num">${day.dayNum}</div>
+                            </div>
+                        `).join('')}
                     </div>
-                    <button class="delete-btn" onclick="tracker.deleteFood(${item.id})">Delete</button>
+                    <div class="actions-header"></div>
                 </div>
-            `).join('');
+        `;
+
+        // Create habit rows
+        const habitsHTML = this.habits.map(habit => {
+            const currentStreak = this.calculateCurrentStreak(habit);
+
+            return `
+                <div class="habit-row">
+                    <div class="habit-info">
+                        <div class="habit-name-display">${this.escapeHtml(habit.name)}</div>
+                        ${currentStreak > 0 ? `<div class="streak-badge">${currentStreak} day${currentStreak > 1 ? 's' : ''}</div>` : ''}
+                    </div>
+                    <div class="habit-days">
+                        ${days.map(day => {
+                            const isCompleted = habit.completedDates.includes(day.dateStr);
+                            return `
+                                <div class="day-box ${isCompleted ? 'completed' : ''} ${day.isToday ? 'today' : ''}"
+                                     onclick="tracker.toggleDay(${habit.id}, '${day.dateStr}')"
+                                     title="${day.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - ${isCompleted ? 'Completed' : 'Not completed'}">
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    <div class="habit-actions">
+                        <button class="delete-btn" onclick="tracker.deleteHabit(${habit.id})">Delete</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        this.habitsList.innerHTML = headerHTML + habitsHTML + '</div>';
+    }
+
+    calculateCurrentStreak(habit) {
+        let streak = 0;
+        const today = new Date();
+
+        // Check backwards from today
+        for (let i = 0; i < 365; i++) {
+            const checkDate = new Date(today);
+            checkDate.setDate(checkDate.getDate() - i);
+            const dateStr = this.getDateString(checkDate);
+
+            if (habit.completedDates.includes(dateStr)) {
+                streak++;
+            } else {
+                break;
+            }
+        }
+
+        return streak;
     }
 
     escapeHtml(text) {
@@ -174,35 +197,21 @@ class CalorieTracker {
 
     saveToLocalStorage() {
         const data = {
-            dailyGoal: this.dailyGoal,
-            foodItems: this.foodItems,
+            habits: this.habits,
             lastUpdated: new Date().toISOString()
         };
-        localStorage.setItem('calorieTrackerData', JSON.stringify(data));
+        localStorage.setItem('habitTrackerData', JSON.stringify(data));
     }
 
     loadFromLocalStorage() {
-        const data = localStorage.getItem('calorieTrackerData');
+        const data = localStorage.getItem('habitTrackerData');
         if (data) {
             try {
                 const parsed = JSON.parse(data);
-                this.dailyGoal = parsed.dailyGoal || 0;
-
-                // Only load food items from today
-                const today = new Date().toDateString();
-                this.foodItems = (parsed.foodItems || []).filter(item => {
-                    const itemDate = new Date(item.timestamp).toDateString();
-                    return itemDate === today;
-                });
-
-                // If we filtered out items, save the updated list
-                if (this.foodItems.length !== (parsed.foodItems || []).length) {
-                    this.saveToLocalStorage();
-                }
+                this.habits = parsed.habits || [];
             } catch (error) {
                 console.error('Error loading data:', error);
-                this.dailyGoal = 0;
-                this.foodItems = [];
+                this.habits = [];
             }
         }
     }
@@ -211,5 +220,5 @@ class CalorieTracker {
 // Initialize the app when DOM is ready
 let tracker;
 document.addEventListener('DOMContentLoaded', () => {
-    tracker = new CalorieTracker();
+    tracker = new HabitTracker();
 });
